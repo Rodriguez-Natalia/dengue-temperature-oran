@@ -29,6 +29,11 @@ epidemi/core/utils.py
     Model constants, temperature- and rainfall-dependent rates, breeding-site water
     level, Runge-Kutta step and data loading.
 
+epidemi/core/process_model.py
+    Variant of the model in which each process (oviposition, aquatic stages, adults,
+    transmission, evaporation) reads its own temperature series. With the same series
+    in every process it gives exactly the result of change_k.
+
 epidemi/data/
     Daily weather of Orán (Servicio Meteorológico Nacional): ORAN_2001_2022.txt (model
     input) and oran_diaria_98_22.txt (generator parameters, 2000-2022).
@@ -65,5 +70,52 @@ scripts/escenario_temporada.py
 
     For example, season 2016 with +1 °C from October to March and kappa = kappa_ref gives
     R = 8.677 with 300 realizations (about 20 s).
+
+SCRIPTS FOR SPECIFIC RESULTS
+
+Each script prints the values reported in the manuscript. Times are with 8 parallel
+processes (--workers 8); without --workers the scripts run in a single process.
+
+scripts/calibracion_objetivo.py  (Supplementary Section S5, Table S7)
+    Refits the chain of kappa_ref so that simulated infections equal 1, 2 or 3 times
+    the reported cases and repeats the summer contrast (+1 °C) at 0.5, 1 and 2 times
+    the kappa_ref of each target, with the realizations of the robustness analyses
+    (seed [8000, season, r]). A few minutes.
+
+        python scripts/calibracion_objetivo.py --workers 8
+
+scripts/recuperacion_kappa.py  (Supplementary Section S5, Table S8)
+    Recovery experiment: kappa is refitted with observed weather in which -2 to +2 °C
+    is added from 1 October to 31 March, so that the true value is kappa_ref. Under a
+    minute.
+
+        python scripts/recuperacion_kappa.py --workers 8
+
+scripts/otono_procesos.py  (Supplementary Table S6)
+    Decomposition of the effect of the previous autumn (-2 and +2 °C in April-June of
+    the previous season) by process, with epidemi/core/process_model.py. About 8
+    minutes.
+
+        python scripts/otono_procesos.py --workers 8
+
+scripts/invierno_lluvia.py  (Supplementary Fig. S7)
+    Winter temperature (-2 to +2 °C in July-September) crossed with the July-September
+    rainfall of each of the 23 winters of 2000-2022; prints the mean effect for each
+    class of winter rainfall. About 16 minutes.
+
+        python scripts/invierno_lluvia.py --workers 8
+
+scripts/incertidumbre_superficies.py  (Sections 2.5 and 3.2)
+    Simulates the response surfaces of Fig. 5 and the summer x winter surface at
+    kappa_ref and estimates, by a paired bootstrap, the Monte Carlo error of each ratio and the 95% intervals of a
+    summer 2 °C cooler and warmer. About 20 minutes.
+
+        python scripts/incertidumbre_superficies.py --workers 8
+
+scripts/criaderos_secos.py  (Section 2.2)
+    Days with dry breeding sites (water level zero) under observed weather in the
+    2009-2022 seasons. A few seconds.
+
+        python scripts/criaderos_secos.py
 
 Seasons run from July to June and are named by the year in which they end.
